@@ -147,9 +147,14 @@
     m = Number(get('mode-x').value);
     n = Number(get('mode-y').value);
     buildMode();
-    get('mode-text').textContent = '(m, n) = (' + m + ', ' + n + ')';
-    get('observation').textContent = '內部節線：平行 y 軸 ' + (m-1) + ' 條，平行 x 軸 ' +
-      (n-1) + ' 條，共形成 ' + (m*n) + ' 個波腹區。俯視圖以虛線標出內部節線。';
+    const modeLabel = get('mode-text');
+    const [modeX, modeY] = modeLabel.querySelectorAll('mn');
+    modeX.textContent = m;
+    modeY.textContent = n;
+    modeLabel.querySelector('annotation').textContent = `(m,n)=(${m},${n})`;
+    get('nodes-y').textContent = m - 1;
+    get('nodes-x').textContent = n - 1;
+    get('antinodes').textContent = m * n;
     draw();
   }
   get('mode-x').addEventListener('change', updateMode);

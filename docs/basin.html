@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三維水池共振｜中原大學土木工程學系</title>
+  <link rel="stylesheet" href="assets/course.css">
+  <script defer src="assets/basin.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳至主要內容</a>
+<header><div class="bar"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">∿</span>中原大學 <span class="dept">土木工程學系</span></a>
+<nav aria-label="主要導覽"><a href="index.html#chapters">課程教材</a><a href="basin.html">水池動畫</a><a href="https://github.com/mengyulin/CoastalEngineering" lang="en">GitHub ↗</a></nav></div></header>
+<main id="main">
+<div class="wrap lab"><a class="back" href="index.html#chapters">← 課程教材</a><p class="eyebrow">第六章 · 海岸水面之長週期波動</p><h1>三維水池共振</h1>
+<p class="sub">切換模態，觀察哪些位置隨時間起伏，哪些位置始終維持在靜水面。</p>
+<noscript>請啟用 JavaScript 以操作動畫。</noscript>
+<div class="bench"><figure class="plot"><div class="plot-head"><strong id="view-title">三維曲面</strong><span class="mono" id="mode-text">(m, n) = (2, 1)</span></div><canvas id="surface" width="720" height="400" aria-label="水池模態圖，波峰為亮青色，波谷為深藍色。"></canvas>
+<figcaption><span>水面位移 η/A</span><span class="legend">−1 <i></i> +1</span></figcaption></figure>
+<div class="controls"><h2>模態設定</h2><div class="mode-inputs"><div><label for="mode-x">m · x 方向</label><select id="mode-x"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div><div><label for="mode-y">n · y 方向</label><select id="mode-y"><option selected>1</option><option>2</option><option>3</option><option>4</option></select></div></div>
+<label for="view">視圖</label><select id="view"><option value="surface">三維曲面</option><option value="plan">二維俯視圖</option></select>
+<div class="phase-row"><label for="phase">週期進度 t/T</label><output id="phase-value" for="phase">0.00</output></div><input type="range" min="0" max="1" step="0.001" value="0" id="phase">
+<div class="buttons"><button class="action" id="play" type="button">播放動畫</button><button id="reset" type="button">回到起點</button></div>
+<p id="observation" aria-live="polite"></p>
+</div></div>
+<section class="lesson"><div><h2>模態如何形成？</h2><p>原程式指定矩形水域的長度 L<sub>x</sub> = 2 m、寬度 L<sub>y</sub> = 1 m。圖上的顏色表示水面相對於靜水面的位移 η，並以振幅 A 正規化。</p>
+<div class="equation">η/A = sin(mπx/L<sub>x</sub>) sin(nπy/L<sub>y</sub>) cos(ωt)</div>
+<p>沿 x 與 y 方向分別容納 m 與 n 個半波。正弦空間函數使四邊的位移固定為零。原程式對所有模態均指定 ω = 2π rad/s（T = 1 s）；此動畫用於比較模態形狀，並未求解封閉剛壁水池的自然頻率或外力激振反應。</p></div>
+<div><h2>課堂觀察</h2><ol><li>在 (2, 1) 的俯視圖中找出水池內部的節線。改成 (1, 2)，節線的方向如何改變？</li><li>切換到 (2, 2)，把週期進度從 0 拖到 0.5。哪些波峰變為波谷？</li><li>在 t/T = 0.25 時整個水面瞬間為零。繼續播放，找出在整個週期都保持不動的節線。</li></ol></div></section>
+<p class="sources">原始 Notebook　<a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_6/BasinOscillation_Ani3D.ipynb">三維曲面 ↗</a>　<a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_6/BasinOscillation_Ani2D.ipynb">二維俯視 ↗</a></p>
+</div></main>
+<footer><span>中原大學土木工程學系 · 海岸工程</span><a href="https://github.com/mengyulin/CoastalEngineering">課程原始碼 ↗</a></footer>
+</body></html>

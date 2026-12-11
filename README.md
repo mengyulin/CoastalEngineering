@@ -1,5 +1,11 @@
 # 海岸工程 (Coastal Engineering)
 
+## 課程教學網站
+
+以瀏覽器開啟 [課程首頁](docs/index.html) 或 [三維水池共振動畫](docs/basin.html) 即可在本機使用。動畫可切換兩方向各 1–4 階的模態、三維或俯視視圖，並可播放、暫停及拖曳相位。
+
+GitHub Pages 的發布來源使用 `Settings → Pages → Deploy from a branch → master → /docs`。推送網站檔案並完成部署後，學生可由 [海岸工程教學網站](https://mengyulin.github.io/CoastalEngineering/) 進入。
+
 ## 說明
 此網頁係提供「海岸工程」課程之相關程式、範例、練習等資訊。各資料夾內容說明如下。
 

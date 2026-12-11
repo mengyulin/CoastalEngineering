@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>海岸工程｜中原大學土木工程學系</title>
+  <link rel="stylesheet" href="assets/course.css">
+  <script defer src="assets/basin.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳至主要內容</a>
+<header><div class="bar"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">∿</span>中原大學 <span class="dept">土木工程學系</span></a>
+<nav aria-label="主要導覽"><a href="index.html#chapters">課程教材</a><a href="basin.html">水池動畫</a><a href="https://github.com/mengyulin/CoastalEngineering" lang="en">GitHub ↗</a></nav></div></header>
+<main id="main">
+<section class="hero"><div class="hero-inner">
+<div class="intro"><p class="eyebrow" lang="en">Coastal engineering</p><h1>海岸工程</h1>
+<p class="lead">從波浪理論到頻譜分析，透過互動動畫與 Python 範例探索海岸水動力學。</p>
+<a class="action" href="basin.html">開啟水池共振動畫 <span>→</span></a><a class="secondary" href="#chapters">瀏覽教材 ↓</a></div>
+<figure class="preview"><canvas id="preview" width="660" height="340" aria-label="矩形水池的第二縱向、第一橫向模態，兩側波腹一升一降。"></canvas><figcaption><span>三維水池共振</span><span class="mono">MODE (2, 1)</span></figcaption></figure>
+</div></section>
+<section class="wrap" id="chapters"><div class="section-title"><h2>課程教材</h2><span>依講義章節排列</span></div>
+<article class="chapter"><div class="num">03</div><div><h3>微小振幅波理論</h3><p>由水深與週期求波長，再從水粒子運動觀察波浪流場。</p></div><ul><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_3/1_Small_Amp.ipynb">微小振幅波特性 <span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_3/2_DispersionEq.ipynb">頻散關係式求解 <span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_3/3_FlowField.ipynb">微小振幅波流場 <span aria-hidden="true">↗</span></a></li></ul></article>
+<article class="chapter"><div class="num">04</div><div><h3>有限振幅波</h3><p>比較不同階數的 Stokes 波形與波速，判讀波浪理論的適用範圍。</p></div><ul><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_4/1_StokesWaves.ipynb">Stokes 波理論 <span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_4/Stokes3rdWaveSpeed.ipynb">Stokes 三階波速推導 <span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_4/Stokes3rdWaveSpeed_Exe.ipynb">Stokes 三階波速練習 <span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_4/Chap_4%20Examples.ipynb">例題 4.1・波速計算 <span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_4/le-mehaute-diagram/Le_Mehaute_Diagram.ipynb">Le Méhauté 波浪理論適用圖 <span aria-hidden="true">↗</span></a></li></ul></article>
+<article class="chapter"><div class="num">06</div><div><h3>海岸水面之長週期波動</h3><p>觀察矩形水池中的駐波，辨識波腹與節線。</p></div><ul><li><a href="basin.html">三維水池共振 · 互動動畫 <span aria-hidden="true">→</span></a></li><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_6/BasinOscillation_Ani3D.ipynb">三維曲面動畫原始碼 <span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_6/BasinOscillation_Ani2D.ipynb">俯視動畫原始碼 <span aria-hidden="true">↗</span></a></li></ul></article>
+<article class="chapter"><div class="num">07</div><div><h3>波浪統計與頻率分析</h3><p>從正弦波的疊加開始，利用傅立葉轉換辨認訊號中的頻率成分。</p></div><ul><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_7/CH02_SEC01_1_FourierSines.ipynb">傅立葉級數（Steve Brunton） <span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_7/1_Fourier_analysis.ipynb">傅立葉分析 <span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_7/2_FFT.ipynb">快速傅立葉轉換（FFT） <span aria-hidden="true">↗</span></a></li></ul></article>
+<article class="chapter"><div class="num">專題</div><div><h3>波浪頻譜分析</h3><p>使用水位時間序列進行頻譜分析，將分析結果與原始紀錄對照。</p></div><ul><li><a href="https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Final_Project/FFT/FFT_Examp.ipynb">波浪頻譜分析範例 <span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/mengyulin/CoastalEngineering/tree/master/Showcase/Final_Project/FFT/">專題資料與試算表 <span aria-hidden="true">↗</span></a></li></ul></article>
+</section>
+<section class="guide wrap"><h2>如何使用教材</h2><p>水池動畫可直接在瀏覽器操作。各章程式連至 GitHub 上的 Jupyter Notebook，可先閱讀公式與程式碼，再用教材中的 Open in Colab 按鈕開啟支援的範例。若需搭配資料檔，請下載整份專案、保留資料夾結構，並在對應章節啟動 Jupyter。</p>
+<a href="https://github.com/mengyulin/CoastalEngineering/archive/refs/heads/master.zip">下載課程專案（ZIP） ↓</a></section></main>
+<footer><span>中原大學土木工程學系 · 海岸工程</span><a href="https://github.com/mengyulin/CoastalEngineering">課程原始碼 ↗</a></footer>
+</body></html>

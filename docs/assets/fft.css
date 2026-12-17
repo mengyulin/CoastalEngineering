@@ -177,6 +177,15 @@ fieldset .incorrect { color: #933b18; }
 .notes p, .notes li { line-break: strict; }
 .notes p a { font-weight: 550; }
 .notes .session { letter-spacing: .06em; }
+.lecture-figure { margin: 16px 0 20px; padding: 14px; background: white; border: 1px solid var(--line); break-inside: avoid; }
+.lecture-figure img { display: block; width: 100%; max-width: 580px; height: auto; margin: auto; cursor: zoom-in; }
+.lecture-figure figcaption { display: block; margin-top: 12px; padding-bottom: 0; border-color: var(--line); color: var(--muted); line-height: 1.65; }
+.lecture-figure figcaption a { font-weight: 650; white-space: nowrap; }
+#sample-spectrum .field-pair { margin-top: 16px; }
+@media (max-width: 460px) {
+  #sample-spectrum .field-pair { grid-template-columns: 1fr; }
+  .lecture-figure { padding: 9px; }
+}
 .notes .lab-heading h3 { color: var(--sea); margin-top: 6px; }
 .notes .experiment { border-top: 3px solid var(--teal); }
 .notes .experiment figcaption { font-variant-numeric: tabular-nums; color: var(--ink); }

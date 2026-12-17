@@ -1,7 +1,52 @@
 (() => {
   'use strict';
-  const { get, value, tau, colors, series, plot, timeTrace, setupExperiment, periods,
+  const { get, value, tau, colors, series, plot, timeTrace, setupExperiment, periods, fft, bars,
     signal, sum, meanSquare } = FourierLab;
+
+  // Figures 5–6: take one sample per second. Both spectra use the same record.
+  const sampleRate = 1;
+  const count = 168 * sampleRate;
+  const df = sampleRate / count;
+  const samples = series(count, n => signal(n / sampleRate));
+  const mean = sum(samples) / count;
+  const { real, imag } = fft(samples.map(y => y - mean));
+  const density = samples.map((_, i) => (real[i] ** 2 + imag[i] ** 2) / (count * sampleRate));
+  const folded = series(count / 2 + 1, i =>
+    i === 0 || i === count / 2 ? density[i] : density[i] + density[count - i]);
+
+  const recordTrace = timeTrace(series(481, n => signal(n / 20)), 20);
+  const sampleDots = { ...timeTrace(samples.slice(0, 25), sampleRate, '#142f37'), style: 'dots' };
+  setupExperiment('sample-spectrum', () => {
+    const i = value('series-bin');
+    const two = get('series-side').value === 'two';
+    const spectrum = two ? density : folded;
+    const pair = two ? [i, count - i] : [i];
+    // Recover the selected wave from the measured samples, not its input parameters.
+    const a = 2 * real[i] / count;
+    const b = -2 * imag[i] / count;
+    const component = recordTrace.points.map(([t]) => {
+      const angle = tau * i * df * t;
+      return [t, a * Math.cos(angle) + b * Math.sin(angle)];
+    });
+    plot('series-samples', [0, 24], [-8, 8], [
+      recordTrace, sampleDots, { points: component, color: colors[1], dashed: true, width: 2 }
+    ], {steps: 4});
+    // Horizontal units are DFT indices. A bar one index wide spans df Hz.
+    const other = spectrum.map((s, j) => [j, s]).filter(([j, s]) => !pair.includes(j) && s > 1e-12);
+    plot('series-density', [0, spectrum.length - 1], [0, 600], [
+      bars(other, 1, colors[0]),
+      bars(pair.map(j => [j, spectrum[j]]), 1, colors[1])
+    ], {ticks: two ? [0, i, count / 2, count - i] : [0, i, count / 2]});
+    const amplitude = Math.hypot(a, b);
+    const contribution = sum(pair.map(j => spectrum[j])) * df;
+    const description = two
+      ? '第 ' + i + ' 格和第 ' + (count - i) + ' 格各高 ' + density[i].toFixed(2) + ' m²/Hz，各占 ' +
+        (density[i] * df).toFixed(2) + ' m²。'
+      : '合併至第 ' + i + ' 格後，高度為 ' + folded[i].toFixed(2) + ' m²/Hz。';
+    get('series-result').textContent = '頻率 ' + (i * df).toFixed(4) + ' Hz，振幅 ' +
+      amplitude.toFixed(2) + ' m。' + description + '橘色面積 ' + contribution.toFixed(2) +
+      ' m²，全譜面積 ' + (sum(spectrum) * df).toFixed(2) + ' m²。';
+  });
 
   setupExperiment('harmonics', () => {
     const square = get('shape').value === 'square';

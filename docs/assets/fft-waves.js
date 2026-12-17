@@ -85,28 +85,71 @@
 
   const shape = f => 6 * Math.exp(-0.5 * ((f - 0.13) / 0.024) ** 2) +
     1.3 * Math.exp(-0.5 * ((f - 0.265) / 0.048) ** 2);
+  const df = 0.01;
   const bins = series(50, i => [(i + 1) / 100, shape((i + 1) / 100)]);
-  const target = sum(bins.map(p => p[1])) / 100;
-  function drawRandom(random) {
-    const curves = series(3, () => {
+  const target = sum(bins.map(([, s]) => s * df));
+  const amps = bins.map(([, s]) => Math.sqrt(2 * s * df));
+  const example = 13 - 1; // The 13th component is at array index 12.
+  const f13 = bins[example][0];
+  let records;
+
+  function generate(random) {
+    records = series(3, () => {
+      // Draw one phase per frequency and keep it fixed across all 1,000 samples.
       const phases = bins.map(() => tau * random());
-      return series(1000, n => sum(bins.map(([f, s], i) =>
-        Math.sqrt(2 * s * 0.01) * Math.cos(tau * f * n / 10 + phases[i]))));
+      const displacement = (i, n) =>
+        amps[i] * Math.cos(tau * bins[i][0] * n / 10 + phases[i]);
+      const single = series(1000, n => displacement(example, n));
+      const all = series(1000, n => sum(bins.map((_, i) => displacement(i, n))));
+      return { phase: phases[example], single, all };
     });
-    const range = Math.max(2, ...curves.map(limit));
-    curves.forEach((a, i) => plot('real-' + i, [0, 40], [-range, range],
-      [timeTrace(a.slice(0, 401), 10, colors[i])], {steps: 4}));
-    get('random-readout').textContent = '完整 100 秒的最高取樣水位依序為 ' +
-      curves.map(a => Math.max(...a).toFixed(2)).join('、') + ' m。變異數依序為 ' +
-      curves.map(a => meanSquare(a).toFixed(4)).join('、') +
-      ' m²。離散譜面積為 ' + target.toFixed(4) + ' m²。';
+
+    const table = get('phase-example');
+    table.replaceChildren();
+    for (const [label, read] of [
+      ['第 13 列初相位（rad）', r => r.phase],
+      ['第 13 列位移（m）', r => r.single[0]],
+      ['其餘 49 列合計（m）', r => r.all[0] - r.single[0]],
+      ['合成水位（m）', r => r.all[0]]
+    ]) {
+      const row = table.insertRow();
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = label;
+      row.append(heading);
+      for (const record of records) row.insertCell().textContent = read(record).toFixed(4);
+    }
   }
-  setupExperiment('random-lab', () => {
-    plot('target-freq', [0, 0.51], [0, 7],
-      [bars(bins, 0.01, '#72b7b0'), {points: series(501, n => [n / 1000, shape(n / 1000)])}],
-      {ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5]});
+
+  function drawRandom() {
+    const single = get('phase-view').value === 'single';
+    const curves = records.map(r => single ? r.single : r.all);
+    const range = single ? 0.4 : Math.max(2, ...curves.map(limit));
+    curves.forEach((a, i) => {
+      const id = 'real-' + i;
+      setTitle(id, '歷線 ' + 'ABC'[i] + (single ? ' 的第 13 列波' : ' 的合成水位') + '（m）');
+      plot(id, [0, 40], [-range, range], [timeTrace(a.slice(0, 401), 10, colors[i])], {steps: 4});
+    });
+    get('random-readout').textContent = single
+      ? '三列波的振幅均為 ' + amps[example].toFixed(3) + ' m，週期均為 ' +
+        (1 / f13).toFixed(2) + ' 秒。比較三張圖的起點與表中第 13 列位移。'
+      : '完整 100 秒內，A、B、C 的最高取樣水位依序為 ' +
+        curves.map(a => Math.max(...a).toFixed(2)).join('、') + ' m。變異數依序為 ' +
+        curves.map(a => meanSquare(a).toFixed(4)).join('、') +
+        ' m²。離散譜面積為 ' + target.toFixed(4) + ' m²。';
+  }
+
+  setupExperiment('random-lab', drawRandom, () => {
+    plot('target-freq', [0, 0.51], [0, 7], [
+      bars(bins.filter((_, i) => i !== example), df, '#72b7b0'),
+      bars([bins[example]], df, colors[1]),
+      {points: series(501, n => [n / 1000, shape(n / 1000)])}
+    ], {ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5], marker: [f13, shape(f13), '0.13 Hz']});
     let seed = 701;
-    drawRandom(() => (seed = seed * 16807 % 2147483647) / 2147483647);
+    generate(() => (seed = seed * 16807 % 2147483647) / 2147483647);
   });
-  get('shuffle').addEventListener('click', () => drawRandom(Math.random));
+  get('shuffle').addEventListener('click', () => {
+    generate(Math.random);
+    drawRandom();
+  });
 })();

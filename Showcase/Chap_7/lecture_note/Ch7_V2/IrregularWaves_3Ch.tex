@@ -1,0 +1,395 @@
+% Created 2024-12-02 Mon 22:08
+% Intended LaTeX compiler: xelatex
+\documentclass[hidelinks,a4paper,12pt]{article}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage{hyperref}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage[nobottomtitles]{titlesec}
+\geometry{verbose,a4paper,tmargin=3.5cm,bmargin=3.5cm,lmargin=3cm,rmargin=3cm}
+\newcommand{\mybaselinestretch}{1.5}
+\renewcommand{\baselinestretch}{\mybaselinestretch}
+\usepackage{xeCJK}
+\usepackage{fontspec,xltxtra,xunicode}
+\setCJKmainfont{cwTeX Q MingZH}
+\setmonofont[Scale=0.8]{Courier New}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+\parskip=2ex
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{圖}
+\renewcommand{\contentsname}{目錄}
+\renewcommand{\refname}{\large 參考文獻}
+\author{Mengyu Lin}
+\date{\today}
+\title{波浪的頻率域分析}
+\hypersetup{
+ pdfauthor={Mengyu Lin},
+ pdftitle={波浪的頻率域分析},
+ pdfkeywords={},
+ pdfsubject={},
+ pdfcreator={Emacs 29.3 (Org mode 9.6.7)}, 
+ pdflang={English}}
+\usepackage{biblatex}
+\addbibresource{~/Dropbox/org/zotero_mylib.bib}
+\addbibresource{~/Dropbox/org/zotero_temp_mylib.bib}
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\clearpage
+
+
+
+\section{頻率分析}
+\label{sec:org773948a}
+
+頻譜的概念可追溯至牛頓，他發現陽光可以分解成從紅色到紫色的光譜色彩，這基於白光由多種顏色（波長或波頻率）的光組成的原理。
+
+能量頻譜是指能量在頻率上的分布。頻譜分析是一種將複雜的物理現象按照頻率分解為單一成分的技術。
+對不規則波的頻譜分析對結構設計非常重要。例如，在石油鑽井平台的設計中，波浪力起著關鍵作用。
+設計結構時，需要確保其自然頻率遠離波浪能量主要集中的頻率範圍。
+這樣可以避免共振現象以及隨之而來的力和變形的動態放大效應。
+
+\subsection{線性波基本概念}
+\label{sec:org365dae0}
+
+\subsubsection{水面高程}
+\label{sec:orga4a6276}
+
+線性波的水面高程為 (注意 cos 為偶函數)
+\begin{equation}
+\label{eq:1}
+ \eta(x, t) = \frac{H}{2} \cos(\omega t - kx + \delta) = a \cos(\omega t - kx + \delta)
+\end{equation}
+其中
+\begin{itemize}
+\item \(H\): 波高
+\item \(a\): 振幅, \(a = H/2\)
+\item \(\omega\): 角速度, \(\omega = 2\pi/T\)
+\item \(T\): 波週期
+\item \(k\): 波數, \(k = 2\pi/L\)
+\item \(L\): 波長
+\item \(\delta\): 初始相位
+\end{itemize}
+
+若定義觀測位置為 \(x = 0\), 則
+\begin{equation}
+\label{eq:2}
+\eta(t) = a \cos(\omega t + \delta)
+\end{equation}
+波浪週期與波長之間的關係（頻散關係式）為：
+\begin{equation}
+\label{eq:3}
+L = \frac{g T^2}{2\pi} \tanh\left(\frac{2\pi h}{L}\right)
+\end{equation}
+其中 \(h\) 為水深。
+
+\subsubsection{波浪能量}
+\label{sec:org20d0cf1}
+
+單位面積的波浪平均能量為
+\begin{equation}
+\label{eq:4}
+E = \frac{1}{8} \rho g H^2 = \frac{1}{2} \rho g a^2 \text{ (Joule/m}^2 \text{ in SI unit)}
+\end{equation}
+
+\subsubsection{線性波水面高程的變異數 (variance)}
+\label{sec:org35d0ab2}
+
+正弦波的水面高程變異數為 (\(E\) 表示期望值)
+\begin{equation}
+\label{eq:5}
+\begin{split}
+\text{Var}[\eta(t)] &= E\left[\left(\eta(t) - \overline{\eta(t)}\right)^2\right]\\
+&= E\left[(\eta(t))^2\right]\\
+&= \frac{1}{T} \int_0^T \eta^2(t) dt\\
+& = \frac{1}{2} a^2
+\end{split}
+\end{equation}
+
+
+\subsubsection{線性波的疊加}
+\label{sec:org9368daa}
+
+由於微小振幅波理論中的控制方程式 (Laplace equation) 和邊界條件是線性的，故數學上已知其結果是可疊加的。這意味著具有不同波高和波週期的多個線性波的疊加將是：
+
+\begin{center}
+\begin{tabular}{ll}
+Component & Superposition\\[0pt]
+\hline
+Velocity Potential & \(\phi = \phi_1 + \phi_2 + \cdots + \phi_N\)\\[0pt]
+Surface Elevation & \(\eta = \eta_1 + \eta_2 + \cdots + \eta_N\)\\[0pt]
+Particle Velocity & \(u = u_1 + u_2 + \cdots + u_N\)\\[0pt]
+Dynamic Pressure & \(p = p_1 + p_2 + \cdots + p_N\)\\[0pt]
+\end{tabular}
+\end{center}
+
+\subsection{波譜範例}
+\label{sec:org6bb9d1e}
+
+\subsubsection{不規則波的水面高程}
+\label{sec:org6ce2b17}
+
+圖 \ref{fig:5_11} 提供了一個不規則波表面高程的範例，該範例是由 4 個具有不同波高和波週期的線性波（成份波）相加構成的：
+
+\begin{equation}
+\label{eq:6}
+\eta(t) = \sum_{i=1}^4 \eta_i(t) = \sum_{i=1}^4 a_i \cos(\omega_i t + \delta_i)
+\end{equation}
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=0.8\textwidth]{./fig/5_11.png}
+\caption{\label{fig:5_11}以線性波疊加模擬不規則波。}
+\end{figure}
+
+\clearpage
+
+\subsubsection{變異數圖}
+\label{sec:orgec7e418}
+
+我們可以使用圖 \ref{fig:5_12} 中的變異數圖來描述不規則波，而不是圖 \ref{fig:5_11}。
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.7\textwidth]{./fig/5_12.png}
+\caption{\label{fig:5_12}變異數圖。}
+\end{figure}
+
+\subsubsection{變異數譜密度 (Variance Spectral Density) \(S_\eta(f)\)}
+\label{sec:org49d7db8}
+
+譜密度定義為:
+\begin{equation}
+\label{eq:7}
+S_\eta(f) =  \frac{\frac{1}{2} a^2}{\Delta f}\quad(\mathrm{m^2 s})
+\end{equation}
+其中 \(\Delta f\) 為頻帶寬度，如圖 \ref{fig:5_13} 所示 (我們稍後會看到，\(\Delta f\) 取決於信號記錄的持續時間。在圖中，假設 \(\Delta f = 0.01\ \text{Hz}\))。
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.7\textwidth]{./fig/5_13.png}
+\caption{\label{fig:5_13}離散之變異數譜。}
+\end{figure}
+
+實際上，不規則波是由無限多個具有不同頻率的線性波組成的。圖 \ref{fig:5_14} 提供了一個離散式變異數譜的範例。當 \(\Delta f\) 趨近於零時，變異數譜將成為一條連續曲線。
+
+變異數譜也被稱為能譜 (energy spectrum)。但嚴格來說，能譜密度 (energy spectral density) 應被定義為：
+\begin{equation}
+\label{eq:8}
+S(f) = \frac{{1\over 2} \rho g a^{2}}{\Delta f}\quad(\mathrm{J s/m^{2}})
+\end{equation}
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=0.7\textwidth]{./fig/5_14.png}
+\caption{\label{fig:5_14}連續之變異數譜 (波浪能譜)。}
+\end{figure}
+
+
+\subsection{以變異數譜建構時間序列}
+\label{sec:org0108406}
+
+我們也可以根據變異數譜建構水面高程的時間序列。在圖 \ref{fig:5_14} 中，已知的變異數光譜密度 \(S_\eta(f)\) 按照頻帶寬度 \(\Delta f\) 被分為 \(N\) 部分。這意味著，不規則波由 \(N\) 個線性波組成
+\begin{equation}
+\label{eq:9}
+\eta(t) = \sum_{i=1}^N \eta_i(t) = \sum_{i=1}^N a_i \cos(\omega_i t + \delta_i)
+\end{equation}
+每一個線性波的變異數為
+\begin{equation}
+\label{eq:10}
+S_\eta(f_i) \Delta f = \frac{1}{2} a_i^2 \quad i = 1, 2, \cdots, N
+\end{equation}
+因此其振幅為
+\begin{equation}
+\label{eq:11}
+a_i = \sqrt{2 S_\eta(f_i) \Delta f} \quad i = 1, 2, \cdots, N
+\end{equation}
+角頻率則為
+\begin{equation}
+\label{eq:12}
+\omega_i = \frac{2\pi}{T_i} = 2\pi f_i \quad i = 1, 2, \cdots, N
+\end{equation}
+初始相位 \(\delta_i\) 則可設為介於 \(0\) 至 \(2\pi\) 的亂數。因此，利用方程式 \eqref{eq:9}，我們可以繪製具有如圖 \ref{fig:5_14} 所示變異數譜的不規則波水面高程時間序列。
+
+
+\subsection{Fourier 級數}
+\label{sec:orgcb5fa65}
+
+將不規則水面高程轉換為變異數譜並不像上述例子那樣簡單。在該例子中，不規則波的線性組成部分是預先定義的（參見圖 \ref{fig:5_11}）。我們需要將不規則波分解為其線性組成部分。首先，讓我們看看如何利用已知的連續函數 \(x(t)\) 來完成這一過程。
+
+Fourier 級數可以用來表示任意函數：
+\begin{equation}
+\label{eq:13}
+\begin{split}
+x(t) &= a_0 + \sum_{i=1}^{\infty} \left[a_i \cos\left(\frac{2\pi i}{T_0}t\right) + b_i \sin\left(\frac{2\pi i}{T_0}t\right)\right]\\
+&= \sum_{i=0}^{\infty} \left(a_i \cos \omega_i t + b_i \sin \omega_i t\right)
+\end{split}
+\end{equation}
+其中 \(a_i\) 與 \(b_i\) 為 Fourier 係數：
+\begin{equation}
+\label{eq:14}
+\begin{split}
+a_0 &= \frac{1}{T_0} \int_0^{T_0} x(t)\, dt, \quad b_0 = 0\\
+a_i &= \frac{2}{T_0} \int_0^{T_0} x(t)\, \cos \omega_i t\, dt\\
+b_i &= \frac{2}{T_0} \int_0^{T_0} x(t)\, \sin \omega_i t\, dt\quad \mathrm{for}~ i = 1, 2, 3, \cdots, \infty
+\end{split}
+\end{equation}
+
+如此可知，不規則波水面高程 \(\eta(t)\) 可以使用 Fourier 級數表示為
+\begin{equation}
+\label{eq:15}
+\eta(t) = \sum_{i=0}^{\infty} \left(a_i \cos \omega_i t + b_i \sin \omega_i t \right)
+= \sum_{i=0}^{\infty} c_i \cos (\omega_i t + \delta_i)
+\end{equation}
+其中 \(\delta_i = \delta_i' - \frac{\pi}{2}\), \(\delta' = \tan^{-1}\frac{a_i}{b_i}\)。
+也就是說，任何的不規則波，當表達為連續函數時，是由無限多個具有以下特性的線性波組成的 (\(i = 0,1,\dots,\infty\))：
+\begin{itemize}
+\item 振幅：\(c_i = \sqrt{a_i^2 + b_i^2}\)
+\item 週期：\(T_i = \frac{2\pi}{\omega_i} = \frac{T_0}{i}\)
+\end{itemize}
+而振幅 \(a_i, b_i\) 則由式 \eqref{eq:14} 求得。
+
+\subsubsection{離散訊號分析}
+\label{sec:orgd035537}
+
+水面高程的測量是以數位方式進行的。我們既沒有也不需要水面高程的連續函數。取而代之的是，我們擁有一組在時間上等間隔的水面高程量測值，參見圖 \ref{fig:5_16}。
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=0.8\textwidth]{./fig/5_16.png}
+\caption{\label{fig:5_16}以等間距取樣水面高程。}
+\end{figure}
+
+如果取樣頻率為 \(f_s\)，則兩個連續的取樣點時間間隔為 \(\Delta t = 1/f_s\)。對應於樣本持續時間 \(T_0\)，樣本總數為 \(N = T_0/\Delta t\)。因此，我們獲得了一個表面高程的離散時間序列 \(\eta_0,\quad \eta_1,\quad\dots,\quad \eta_{N-1}\)。
+透過快速 Fourier 轉換 (Fast Fourier Transform, FFT), 即可由此時間序列求得各成分波的 Fourier 係數 \((a_i, b_i), i = 0,1,\dots,N-1\)。換言之，由數位時間序列呈現的不規則波，為 \(N\) 個線性波所組成：
+\begin{equation}
+\label{eq:16}
+\eta(t) = \sum_{i=0}^{N-1} \sqrt{a_i^2 + b_i^2} \cos(\omega_i t + \delta_i)
+\end{equation}
+其中 (\(i=0,1,\dots,N-1\))
+\begin{itemize}
+\item 振幅: \(\sqrt{a_i^2 + b_i^2}\)
+\item 角頻率: \(\omega_i = \frac{2\pi i}{T_0}\)
+\item 週期: \(T_i = \frac{2\pi}{\omega_i} = \frac{T_0}{i}\)
+\item 頻率: \(f_i = \frac{1}{T_i} = \frac{i}{T_0}\)
+\end{itemize}
+
+如此，可以得到變異數譜：
+\begin{itemize}
+\item 頻寬: \(\Delta f = f_{i+1} - f_i = \frac{1}{T_{0}}\)
+\item 頻譜密度: \(S_{\eta}(f_i) = \frac{\frac{1}{2}c_i^2}{\Delta f} = \frac{\frac{1}{2}(a_i^2+b_i^2)}{\Delta f}\)
+\end{itemize}
+圖 \ref{fig:5_17} 為離散訊號的變異數譜示意圖。
+
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=0.8\textwidth]{./fig/5_17.png}
+\caption{\label{fig:5_17}離散訊號之變異數譜範例。}
+\end{figure}
+
+
+\subsection{Nyquist 頻率 \(f_\mathrm{nyquist}\)}
+\label{sec:org861648b}
+
+Nyquist 頻率 \(f_\mathrm{nyquist}\) 為 Fourier 分析可以正確重建的最高頻率。Fourier 分析將 \(N\) 筆數據分解為 \(N\) 個成分波。每一個成分波之頻率為
+\begin{equation}
+\label{eq:17}
+f_i = \frac{i}{T_0},\quad i = 0, 1, \dots, N-1
+\end{equation}
+而 Nyquist 頻率則為
+\begin{equation}
+\label{eq:18}
+f_\mathrm{nyquist} = f_{\frac{N}{2}} = \frac{N/2}{T_0} = \frac{\frac{1}{2}\frac{T_0}{\Delta}}{T_0} = \frac{f_s}{2}
+\end{equation}
+其中
+\begin{itemize}
+\item \(f_s\): 取樣頻率
+\item \(\Delta\): 兩個連續取樣點之時間間隔, \(\Delta = 1/f_s\)
+\item \(T_0\): 取樣總時長
+\item \(N\): 取樣總數, \(N = T_0/\Delta\)
+\end{itemize}
+
+Nyquist 頻率的概念意味著 Fourier 係數 \(\{a_i, b_i\}, i=0,1,\dots,N-1\) 包含兩部分：第一部分是低於 Nyquist 頻率的前半部分 (\(i=0,1,\dots,N/2-1\))，代表真實成分；而第二部分 (\(i=N/2,N/2+1,\dots,N-1\)) 則是混疊成分 (aliasing)。圖 \ref{fig:5_18} 提供了一個線性波離散時間序列在 Fourier 分析後混疊的範例。
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=0.9\textwidth]{./fig/5_18.png}
+\caption{\label{fig:5_18}Fourier 分析的混疊現象。}
+\end{figure}
+
+解決混疊的方法很簡單：令 \(\{a_i, b_i\}, i = N/2,N/2+1,\dots,N-1\) 等於零，參見圖 \ref{fig:5_19}。這也是為什麼 \(f_\mathrm{nyquist}\) 被稱為截止頻率 (cut-off frequency) 的原因。這樣做實際上是假設不規則波中不包含頻率高於 \(f_\mathrm{nyquist}\) 的線性成分。通過選擇足夠高的取樣頻率 \(f_s\) 並結合模擬低通濾波器，可以確保該假設成立。
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.8\textwidth]{./fig/5_19.png}
+\caption{\label{fig:5_19}截止 (cut-off) 後的變異數譜。}
+\end{figure}
+
+
+\clearpage
+
+
+\subsection{Taper Data Window}
+\label{sec:orgd96d28e}
+The widely-used cosine taper data window is defined as:
+
+\[ d(t) = \begin{cases}
+\frac{1}{2}\left(1 - \cos\left(\frac{10\pi t}{T_0}\right)\right) & 0 \leq t \leq \frac{T_0}{10} \\
+1 & \frac{T_0}{10} \leq t \leq \frac{9T_0}{10} \\
+\frac{1}{2}\left(1 + \cos\left(\frac{10\pi(t-\frac{9T_0}{10})}{T_0}\right)\right) & \frac{9T_0}{10} \leq t \leq T_0
+\end{cases} \]
+
+\subsection{Characteristic Wave Height and Period}
+\label{sec:org288cb24}
+
+\subsubsection{n-order Moment \(m_n\)}
+\label{sec:orgd581e78}
+\[ m_n = \int_0^{\infty} f^n S_\eta(f) df \]
+
+The zero moment is:
+\[ m_0 = \int_0^{\infty} S_\eta(f) df \]
+
+\subsubsection{Spectrum Width Parameter}
+\label{sec:orge64bb62}
+Longuet-Higgins defined a spectrum width parameter:
+
+\[ \epsilon = \sqrt{1 - \frac{m_2^2}{m_0 m_4}} \]
+
+Characteristics:
+\begin{itemize}
+\item \(\epsilon = 0\): narrow spectrum (Rayleigh distribution)
+\item \(\epsilon = 1\): wide spectrum (Normal distribution)
+\end{itemize}
+
+In reality, \(\epsilon\) lies in the range of 0.4-0.5.
+
+\subsubsection{Significant Wave Height \(H_{m0}\)}
+\label{sec:orgef649b7}
+When wave height follows the Rayleigh distribution:
+
+\[ H_s \approx H_{m0} \equiv 4\sqrt{m_0} \]
+
+In reality (where \(\epsilon = 0.4 - 0.5\)):
+
+\[ H_s = 3.7\sqrt{m_0} \]
+
+Peak frequency is defined as:
+
+\[ f_p = f \left|S_\eta(f) = \max\right. \]
+
+Wave peak period \(T_p = 1/f_p\) is approximately equal to the significant wave period defined in time-domain analysis.
+\end{document}

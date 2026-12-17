@@ -1,0 +1,105 @@
+* 5.2 Time-Domain Analysis of Waves
+** Definition of the individual wave: Zero-down crossing
+The individual wave is defined by two successive zero-down crossings, cf. 5.1.
+
+For many years it was common to use zero-up crossings to define a wave, but due to the asymmetry of natural waves, the greatest wave forces are often experienced when the wave front hits a structure. That's one of the main reasons why IAHR (1986) recommended that the height of a wave is defined as the height from a trough to the following crest in a time series.
+
+#+CAPTION: Individual waves defined by zero-down crossing
+[[file:Figure_5.1.png]]
+
+The application of zero-down-crossing gives 15 individual waves (N=15). In Table 4.1 the data are arranged according to the descending order of wave height.
+
+#+CAPTION: Application of zero-down crossing
+[[file:Figure_5.2.png]]
+
+#+CAPTION: Ranked individual wave heights and corresponding periods in Fig. 5.2
+| rank i    | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|-----------+---+---+---+---+---+---+---+---+---+----+----+----+----+----+----|
+| H (m)     | 5.5 | 4.8 | 4.2 | 3.9 | 3.8 | 3.4 | 2.9 | 2.8 | 2.7 | 2.3 | 2.2 | 1.9 | 1.8 | 1.1 | 0.23 |
+| T (s)     | 12.5 | 13.0 | 12.0 | 11.2 | 15.2 | 8.5 | 11.9 | 11.0 | 9.3 | 10.1 | 7.2 | 5.6 | 6.3 | 4.0 | 0.9 |
+| wave no.  | 7 | 12 | 15 | 3 | 5 | 4 | 2 | 11 | 6 | 1 | 10 | 8 | 13 | 14 | 9 |
+
+** Characteristic wave heights and periods
+Usually a surface elevation recording, exemplified in Fig. 5.2, contains more than several hundred individual waves.
+
+Both wave height and wave period can be considered as random variables, which have certain probability distributions.
+
+Before these distributions are discussed, some definitions of characteristic waves will be given.
+
+*** Mean wave: H, T
+H and T are the mean values of the heights and periods, respectively, of all individual waves. Table 4.1 yields:
+
+H = (1/15) * Σ(H_i) = 2.9 m
+T = (1/15) * Σ(T_i) = 9.25 s
+
+*** Root-mean-square wave: H_rms
+This wave has a height defined as:
+
+H_rms = √[(1/N) * Σ(H_i²)]
+
+From Table 4.1 is found:
+H_rms = √[(1/15) * Σ(H_i²)] = 3.20 m
+
+*** Significant wave: H_s, T_s or H_1/3, T
+The significant wave height is the average of the wave heights of the one-third highest waves. The significant wave period is the average of the wave periods of the one-third highest waves. From Table 4.1 one finds:
+
+H_s = (1/5) * Σ(H_i) = 4.44 m
+T_s = (1/5) * Σ(T_j) = 12.9 s
+
+The significant wave is very often used as the design wave. The reason might be that in old days structures were designed on a basis of visually observed waves. Experiences show that often the wave height and period reported by visual observation correspond approximately to the measured significant wave. Therefore the choice of significant wave as design wave can make use of the existing engineering experience.
+
+*** Maximum wave: H_max, T_H_max
+This is the wave, which has the maximum wave height. In Table 4.1:
+
+H_max = 5.5 m
+T_H_max = 12.5 s
+
+Note, however, that H_max is a random variable which depends on the number of individual waves in the time series.
+
+The maximum wave from a long time series corresponding to a storm with a return period of e.g. 100 years is often chosen as the design wave for structures which are very important and very sensitive to wave loads.
+
+*** Highest one-tenth wave: H_1/10, T_H_1/10
+H_1/10 is the average of the wave heights of the one-tenth highest waves. T_H_1/10 is the average of the wave periods of the one-tenth highest wave.
+
+*** Wave height with exceedence probability of α%: H_α%
+It is often practical to denote a wave height according to the probability of exceedence. Examples are H_0.1%, H_1%, H_2% etc. In many situations H_0.1% in the 100 year storm is used as the design wave.
+
+** Distribution of individual wave heights
+*** Histogram of wave heights
+Instead of showing all individual wave heights, it is easier to use the wave height histogram which gives information about the number of waves in various wave height intervals. Fig. 5.3 is the histogram of wave heights corresponding to Table 4.1.
+
+#+CAPTION: Wave height histogram
+[[file:Figure_5.3.png]]
+
+*** Non-dimensionalized histogram
+In order to compare the distribution of wave heights at different locations, the histogram of wave heights is non-dimensionalized.
+
+#+CAPTION: Non-dimensionalized wave height histogram
+[[file:Figure_5.4.png]]
+
+When Δ(H/H) approaches zero, the probability density becomes a smooth curve. Experience and theory have shown that this curve is very close to the Rayleigh distribution in case of deep water waves. In other words, the individual wave heights follow the Rayleigh distribution.
+
+*** Rayleigh distribution
+The Rayleigh probability density function is defined as:
+
+f(x) = (π/2) * x * exp(-(π/4) * x²)
+
+where x = H/H
+
+The Rayleigh distribution function is:
+
+F(x) = Prob{X < x} = 1 - exp(-(π/4) * x²)
+
+*** Relation between characteristic wave heights
+#+CAPTION: Relation between H_s and H
+[[file:Figure_5.5.png]]
+
+If we adopt the Rayleigh distribution as an approximation to the distribution of individual wave heights, then the characteristic wave heights H_1/10, H_1/3, H_rms and H_α% can be expressed by H through the manipulation of the Rayleigh probability density function:
+
+- H_1/10 = 2.03 H
+- H_1/3 = 1.60 H
+- H_rms = 1.13 H
+- H_2% = 2.23 H
+- H_0.1% = 2.97 H
+
+Fig. 5.5 illustrates how to obtain the relation between H_s and H.

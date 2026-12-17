@@ -1,5 +1,5 @@
 // Real, equally spaced samples. The forward transform uses SciPy's default sign and scale.
-(() => {
+const FourierLab = (() => {
   'use strict';
 
   const get = id => document.getElementById(id);
@@ -40,9 +40,14 @@
     return { real, imag };
   }
 
-  function spectrum(samples, fs, hann = false) {
+  function spectrum(samples, fs, windowName = 'rect') {
     const n = samples.length;
-    const weights = series(n, j => hann ? 0.5 - 0.5 * Math.cos(tau * j / n) : 1);
+    const weights = series(n, j => {
+      if (windowName === 'hann') return 0.5 - 0.5 * Math.cos(tau * j / n);
+      const edge = Math.min(j, n - j) / n;
+      if (windowName === 'taper' && edge < 0.1) return 0.5 - 0.5 * Math.cos(5 * tau * edge);
+      return 1;
+    });
     const gain = weights.reduce((sum, w) => sum + w, 0);
     const { real, imag } = fft(samples.map((x, j) => x * weights[j]));
     return series(Math.floor(n / 2) + 1, k => {
@@ -86,8 +91,8 @@
     const ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
     const { xRange: [xmin, xmax], yRange: [ymin, ymax], traces, dark } = config;
-    const left = 40;
-    const right = width - 16;
+    const left = 45;
+    const right = width - 22;
     const top = 11;
     const bottom = height - 23;
     const x = f => left + (f - xmin) * (right - left) / (xmax - xmin);
@@ -95,7 +100,7 @@
     const grid = dark ? '#385965' : '#dce6e2';
     const tickColor = dark ? '#c2deda' : '#4f676c';
     const defaultColor = dark ? '#95edd6' : colors[0];
-    const format = num => String(Number(num.toFixed(3)));
+    const format = num => String(Number(num.toPrecision(4)));
     const xSteps = config.steps || (width < 380 ? 4 : 5);
     const ticks = config.ticks || series(xSteps + 1, j => xmin + j * (xmax - xmin) / xSteps);
     ctx.font = '12px Inter, sans-serif';
@@ -122,6 +127,32 @@
     ctx.clip();
     for (const trace of traces) {
       const { points, style, color = defaultColor } = trace;
+      if (style === 'bars') {
+        for (const [f, a] of points) {
+          const edge = x(f - trace.band / 2);
+          const w = x(f + trace.band / 2) - edge;
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.65;
+          ctx.fillRect(edge, y(a), w, y(0) - y(a));
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = color;
+          ctx.setLineDash([]);
+          ctx.lineWidth = 1;
+          ctx.strokeRect(edge, y(a), w, y(0) - y(a));
+        }
+        continue;
+      }
+      if (style === 'signed') {
+        // Split the filled curve at zero so positive and negative areas are distinct.
+        for (const sign of [1, -1]) {
+          ctx.beginPath();
+          ctx.moveTo(x(points[0][0]), y(0));
+          for (const [t, a] of points) ctx.lineTo(x(t), y(sign * Math.max(0, sign * a)));
+          ctx.lineTo(x(points.at(-1)[0]), y(0));
+          ctx.fillStyle = sign === 1 ? '#72c6b6' : '#f2ae81';
+          ctx.fill();
+        }
+      }
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
       ctx.setLineDash(trace.dashed ? [6, 4] : []);
@@ -153,6 +184,13 @@
       }
     }
     ctx.restore();
+    if (config.marker) {
+      const [f, a, label] = config.marker;
+      const px = x(f);
+      ctx.fillStyle = colors[1];
+      ctx.textAlign = px > (left + right) / 2 ? 'right' : 'left';
+      ctx.fillText(label, px + (ctx.textAlign === 'right' ? -7 : 7), Math.max(15, y(a) + 1));
+    }
   }
 
   function timeTrace(values, fs, color) {
@@ -163,39 +201,6 @@
     return { points, style: 'stem', color };
   }
 
-  function sumWaves(waves) {
-    return waves.reduce((total, part) => total.map((v, j) => v + part[j]));
-  }
-
-  function showIntro(choice) {
-    const fs = 12.8;
-    const parts = [[0.2, 0.8, 0], [0.5, 0.4, 0.7], [0.8, 0.2, -0.6]];
-    const waves = parts.map(([f, a, phase]) =>
-      series(256, j => a * Math.cos(tau * f * j / fs + phase)));
-    const values = choice === 'all' ? sumWaves(waves) : waves[Number(choice)];
-    plot('intro-time', [0, 20], [-1.5, 1.5], [timeTrace(values, fs)], { dark: true, steps: 4 });
-    plot('intro-freq', [0, 1], [0, 1], [stems(spectrum(values, fs), '#f4bc7e')], { dark: true, steps: 5 });
-    const descriptions = [
-      '每 5 秒一次，20 秒內有 4 個週期。譜峰在 0.2 Hz，振幅 0.8 m。',
-      '每 2 秒一次，20 秒內有 10 個週期。譜峰在 0.5 Hz，振幅 0.4 m。',
-      '每 1.25 秒一次，20 秒內有 16 個週期。譜峰在 0.8 Hz，振幅 0.2 m。'
-    ];
-    get('intro-readout').textContent = choice === 'all'
-      ? '試著選一個週期，看看它對應下圖的哪一個峰。'
-      : descriptions[Number(choice)];
-  }
-
-  const waveButtons = document.querySelectorAll('[data-wave]');
-  for (const button of waveButtons) {
-    button.addEventListener('click', () => {
-      for (const item of waveButtons) item.setAttribute('aria-pressed', item === button);
-      showIntro(button.dataset.wave);
-    });
-  }
-  showIntro('all');
-
-  // Keep the adjustable components on DFT frequencies. The leakage lab
-  // deliberately removes that restriction.
   function makeSlider(id, label, min, max, step, initial, unit, row) {
     const field = document.createElement('label');
     field.className = 'slider';
@@ -218,167 +223,9 @@
     return field;
   }
 
-  function waveInputs(prefix) {
-    const mix = prefix === 'mix';
-    const ocean = !mix && get('five-scale').value === 'ocean';
-    const spacing = mix ? 0.05 : ocean ? 0.025 : 5;
-    const frequencies = mix ? [0.2, 0.5, 0.8, 0.3, 0.65] :
-      ocean ? [0.1, 0.15, 0.2, 0.25, 0.4] : [10, 30, 50, 70, 90];
-    const amplitudes = mix ? [0.8, 0.4, 0.2, 0.3, 0.15] : [0.5, 0.4, 0.3, 0.2, 0.1];
-    const parent = get(prefix + '-inputs');
-    parent.replaceChildren();
-    for (let j = 0; j < 5; j++) {
-      const row = document.createElement('div');
-      row.className = 'wave-row';
-      const badge = document.createElement('b');
-      badge.textContent = j + 1;
-      badge.style.background = colors[j];
-      const id = prefix + '-' + j;
-      const freq = makeSlider(id + '-f', '頻率', spacing, spacing * 20, spacing, frequencies[j], 'Hz', j + 1);
-      const amp = makeSlider(id + '-a', '振幅', 0, 1, 0.05, amplitudes[j], mix || ocean ? 'm' : '', j + 1);
-      row.append(badge, freq, amp);
-      if (mix) row.append(makeSlider(id + '-p', '相位', -180, 180, 15, 0, '°', j + 1));
-      parent.append(row);
-    }
-  }
-
-  function drawWaves(prefix) {
-    const mix = prefix === 'mix';
-    const ocean = !mix && get('five-scale').value === 'ocean';
-    const count = mix ? value('mix-count') : 5;
-    const n = mix ? 512 : 4096;
-    const duration = mix ? 20 : ocean ? 40 : 0.2;
-    const fs = n / duration;
-    const inputs = get(prefix + '-inputs').children;
-    const groups = new Map();
-    const parts = [];
-    for (let j = 0; j < inputs.length; j++) {
-      inputs[j].hidden = j >= count;
-      if (j >= count) continue;
-      const id = prefix + '-' + j;
-      const a = value(id + '-a');
-      const f = value(id + '-f');
-      const phase = mix ? value(id + '-p') * Math.PI / 180 : -Math.PI / 2;
-      parts.push(series(n, i => a * Math.cos(tau * f * i / fs + phase)));
-      const k = Math.round(f * duration);
-      groups.set(k, (groups.get(k) || 0) + a);
-    }
-    const signal = sumWaves(parts);
-    const amps = spectrum(signal, fs);
-    const limit = mix ? 1.2 : ocean ? 0.6 : 120;
-    const extreme = Math.max(...signal.map(Math.abs));
-    const height = Math.max(1, Math.ceil(extreme * 2) / 2);
-    const highest = Math.max(...amps.map(point => point[1]));
-    const partsId = prefix + '-parts';
-    if (!mix) {
-      const units = ocean ? '（m）' : '';
-      setTitle(partsId, '五個成分' + units);
-      setTitle('five-time', '合成訊號' + units);
-      setTitle('five-freq', '單邊振幅' + units);
-    }
-    plot(partsId, [0, duration], [-1, 1], parts.map((part, i) => timeTrace(part, fs, colors[i])), { steps: 4 });
-    plot(prefix + '-time', [0, duration], [-height, height], [timeTrace(signal, fs)], { steps: 4 });
-    plot(prefix + '-freq', [0, limit], [0, Math.max(1, Math.ceil(highest - 1e-9))],
-      [stems(amps.filter(([f]) => f <= limit), colors[1])], { steps: 6 });
-    if (mix) {
-      const max = Math.max(...signal);
-      const at = signal.indexOf(max) / fs;
-      get('mix-readout').textContent = extreme < 1e-9 ? '各取樣點的合成位移均為零。' :
-        '取樣點中的最高水位為 ' + max.toFixed(3) + ' m，出現在 ' + at.toFixed(2) +
-        ' 秒。最高譜峰的振幅為 ' + highest.toFixed(3) + ' m。';
-      return;
-    }
-    const table = get('five-results');
-    table.replaceChildren();
-    for (const [k, a] of [...groups].sort(([i], [j]) => i - j)) {
-      const row = table.insertRow();
-      const frequency = Number(amps[k][0].toFixed(3));
-      for (const cell of [frequency, k, a.toFixed(3), amps[k][1].toFixed(3)]) {
-        row.insertCell().textContent = cell;
-      }
-    }
-    get('five-readout').textContent = '分析長度 ' + duration + ' s，頻率間距 ' + (1 / duration) +
-      ' Hz。' + (ocean ? '振幅單位為 m。' : '本例為無因次振幅。') +
-      (groups.size < 5 ? '相同頻率的正弦波同相，輸入振幅已合併。' : '');
-  }
-
-  function drawSampling() {
-    const fs = value('sample-rate');
-    const alias = Math.abs(3 - fs * Math.round(3 / fs));
-    const wave = (f, t) => Math.cos(tau * f * t);
-    const traces = [timeTrace(series(601, j => wave(3, j / 300)), 300)];
-    if (alias < 3) {
-      traces.push({ ...timeTrace(series(601, j => wave(alias, j / 300)), 300, colors[1]), dashed: true });
-    }
-    traces.push({ ...timeTrace(series(2 * fs + 1, j => wave(3, j / fs)), fs, '#102f3b'), style: 'dots' });
-    plot('sample-plot', [0, 2], [-1.2, 1.2], traces, { steps: 4 });
-    let response = '3 Hz 低於此上限，取樣足以辨認這個頻率。';
-    if (fs === 6) response = '正好每週期取兩點。此時取樣結果對初始相位特別敏感。';
-    if (fs < 6) response = '發生混疊，量測點也吻合 ' + alias + ' Hz 的' + (alias ? '餘弦波。' : '常數訊號。');
-    get('sample-readout').textContent = 'Nyquist 頻率為 ' + fs / 2 + ' Hz。' + response;
-  }
-
-  function drawProjection() {
-    const f = value('probe-f');
-    const fn = get('probe-kind').value === 'sin' ? Math.sin : Math.cos;
-    const x = series(128, j => Math.sin(tau * 4 * j / 128) + 0.5 * Math.cos(tau * 7 * j / 128));
-    const basis = series(128, j => fn(tau * f * j / 128));
-    const product = x.map((v, i) => v * basis[i]);
-    const sum = Number(product.reduce((a, b) => a + b, 0).toFixed(8));
-    plot('probe-signal', [0, 1], [-1.5, 1.5], [timeTrace(x, 128)], { steps: 4 });
-    plot('probe-basis', [0, 1], [-1, 1], [timeTrace(basis, 128, colors[1])], { steps: 4 });
-    plot('probe-product', [0, 1], [-1.5, 1.5], [timeTrace(product, 128, colors[2])], { steps: 4 });
-    get('probe-readout').textContent = '128 個乘積的總和為 ' + sum + '，乘上 2/128 後得到 ' +
-      (sum / 64) + '。' + (sum ? '這就是所選測試波的係數。' : '請再試同頻率的另一種測試波。');
-  }
-
   function setTitle(id, title) {
     get(id).parentElement.querySelector('.chart-labels span').textContent = title;
     get(id).setAttribute('aria-label', title + '隨' + (id.endsWith('freq') ? '頻率' : '時間') + '的變化');
-  }
-
-  function drawLeakage() {
-    const fs = 500;
-    const f = value('leak-f');
-    const duration = value('duration');
-    const hann = get('window').value === 'hann';
-    const db = get('leak-scale').value === 'db';
-    const wave = t => Math.sin(tau * f * t);
-    const signal = series(fs * duration, j => wave(j / fs));
-    const amplitudes = spectrum(signal, fs, hann);
-    const peak = amplitudes.reduce((best, p) => p[1] > best[1] ? p : best);
-    const displayed = amplitudes.filter(([freq]) => freq >= 16 && freq <= 32)
-      .map(([freq, a]) => [freq, db ? Math.max(-80, 20 * Math.log10(a)) : a]);
-    const seam = series(401, j => (j - 200) / 2000);
-    plot('leak-seam', [-0.1, 0.1], [-1, 1], [
-      { points: seam.map(t => [t, wave(duration + t)]) },
-      { points: seam.map(t => [t, wave(t < 0 ? duration + t : t)]), color: colors[1], dashed: true }
-    ], { steps: 4 });
-    setTitle('leak-freq', db ? '相對振幅（dB）' : '窗修正後的單邊振幅');
-    plot('leak-freq', [16, 32], db ? [-80, 0] : [0, 1.2], [stems(displayed)], { steps: 4 });
-    get('leak-readout').textContent = '共 ' + (f * duration) + ' 個週期，頻率間距 ' +
-      (1 / duration) + ' Hz。最高譜線在 ' + peak[0] + ' Hz，線性振幅為 ' +
-      peak[1].toFixed(3) + '。' + (Number.isInteger(f * duration)
-        ? '訊號恰好落在格點上，接縫兩側相連。' : '訊號落在格點之間，週期延拓與原波在接縫後分開。');
-  }
-
-  function drawExamples() {
-    const single = series(200, j => Math.sin(tau * 10 * j / 100));
-    plot('single-time', [0, 2], [-1, 1], [timeTrace(single, 100)], { steps: 4 });
-    plot('single-raw', [-50, 50], [0, 100], [stems(twoSided(single, 100))],
-      { ticks: [-50, -30, -10, 0, 10, 30, 50] });
-    plot('single-amp', [0, 50], [0, 1], [stems(spectrum(single, 100), colors[1])], { steps: 5 });
-
-    const pulse = series(500, i => Number(i >= 100 && i < 150));
-    plot('pulse-time', [0, 1], [-0.1, 1.1], [timeTrace(pulse, 500)], { steps: 5 });
-    const pulseSpectrum = twoSided(pulse, 500).filter(([f]) => Math.abs(f) <= 60);
-    plot('pulse-freq', [-60, 60], [0, 50], [stems(pulseSpectrum)], { steps: 6 });
-
-    const data = JSON.parse(get('wave-samples').textContent);
-    const mean = data.reduce((a, b) => a + b, 0) / data.length;
-    const amps = spectrum(data.map(v => v - mean), 2);
-    plot('data-time', [0, 30], [-2, 2], [timeTrace(data.slice(0, 61), 2)], { steps: 6 });
-    plot('data-freq', [0, 1], [0, 0.8], [{ ...stems(amps, colors[1]), width: 1.4 }], { steps: 5 });
   }
 
   function setupExperiment(id, draw, initialize) {
@@ -398,24 +245,18 @@
         select.selectedIndex = Math.max(initial, 0);
       }
       for (const range of panel.querySelectorAll('input[type=range]')) range.value = range.defaultValue;
+      for (const box of panel.querySelectorAll('input[type=checkbox]')) box.checked = box.defaultChecked;
       if (initialize) initialize();
       refresh();
     }
 
     panel.addEventListener('input', event => {
-      if (event.target.id === 'five-scale') initialize();
+      if (event.target.hasAttribute('data-rebuild')) initialize();
       refresh();
     });
     panel.querySelector('[data-reset]').addEventListener('click', reset);
     reset();
   }
-
-  setupExperiment('mix', () => drawWaves('mix'), () => waveInputs('mix'));
-  setupExperiment('sampling-lab', drawSampling);
-  setupExperiment('projection', drawProjection);
-  setupExperiment('five-lab', () => drawWaves('five'), () => waveInputs('five'));
-  setupExperiment('window-lab', drawLeakage);
-  drawExamples();
 
   const quiz = get('quiz');
   const questions = quiz.querySelectorAll('fieldset');
@@ -467,13 +308,23 @@
     });
   }
 
+  // Make wide equations and tables keyboard-scrollable only when they overflow.
+  const scrollBoxes = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      if (target.scrollWidth > target.clientWidth + 1) target.setAttribute('tabindex', '0');
+      else target.removeAttribute('tabindex');
+    }
+  });
+  for (const box of document.querySelectorAll('.equation, .table-box')) scrollBoxes.observe(box);
+
   const jump = get('jump');
   const links = [...document.querySelectorAll('.contents nav a')];
   const sections = links.map(link => get(link.hash.slice(1)));
   let active = -1;
   function updateContents() {
     const last = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-    const found = sections.findLastIndex(section => section.getBoundingClientRect().top <= 110);
+    let found = sections.length - 1;
+    while (found > 0 && sections[found].getBoundingClientRect().top > 110) found--;
     const index = last ? sections.length - 1 : Math.max(0, found);
     if (active === index) return;
     if (active >= 0) links[active].removeAttribute('aria-current');
@@ -485,4 +336,33 @@
   window.addEventListener('scroll', updateContents, { passive: true });
   window.addEventListener('resize', updateContents);
   updateContents();
+
+  function revealAnchor() {
+    const target = get(location.hash.slice(1));
+    if (!target) return;
+    const closed = target.closest('details:not([open])');
+    if (closed || target.tagName === 'DETAILS') {
+      for (let el = target; el; el = el.parentElement) {
+        if (el.tagName === 'DETAILS') el.open = true;
+      }
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
+  window.addEventListener('hashchange', revealAnchor);
+  revealAnchor();
+
+  // The four periods, amplitudes and example phases are common to all lessons.
+  const periods = [14, 8, 6, 4];
+  const amplitudes = [1.8, 2.6, 2.2, 1.2];
+  const phases = [30, -60, 180, -90];
+  const wave = (r, t, c = amplitudes[r], degrees = phases[r]) =>
+    c * Math.cos(tau * t / periods[r] + degrees * tau / 360);
+  const sum = a => a.reduce((s, x) => s + x, 0);
+  const signal = t => sum(periods.map((_, i) => wave(i, t)));
+  const meanSquare = a => sum(a.map(v => v * v)) / a.length;
+  const limit = a => Math.max(1, Math.ceil(Math.max(...a.map(Math.abs)) * 2) / 2);
+  const bars = (points, band, color) => ({ points, band, color, style: 'bars' });
+  return { get, value, tau, colors, series, fft, spectrum, twoSided, plot, timeTrace, stems,
+    makeSlider, setTitle, setupExperiment, periods, amplitudes, phases, wave, sum, signal,
+    meanSquare, limit, bars };
 })();

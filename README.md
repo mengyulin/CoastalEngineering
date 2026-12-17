@@ -38,6 +38,14 @@ GitHub Pages 的發布來源使用 `Settings → Pages → Deploy from a branch 
 
 ### 第七章 波浪統計與頻率分析
 
+[不規則波的傅立葉分析與波浪頻譜](docs/fft.html) 分為三堂課，每堂 50 分鐘。在本機開啟 HTML 即可使用互動實驗與自我評量。公式由 LaTeX 轉為 MathML，原式保留在各式的 annotation 中。
+
+1. [波浪與頻譜的物理意義](docs/fft-waves.html)
+2. [傅立葉級數與波浪重建](docs/fft-series.html)
+3. [FFT 與波浪資料分析](docs/fft-analysis.html)
+
+[第七章原講義（PDF）](docs/assets/IrregularWaves_3Ch.pdf) 和兩份水位檔置於網站的 assets 目錄。第三堂也內嵌兩組水位值，以支援離線操作。
+
 * [Fourier Series (Steve Brunton)](https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_7/CH02_SEC01_1_FourierSines.ipynb)
 
 * [Fast Fourier Transform: Python Code](https://github.com/mengyulin/CoastalEngineering/blob/master/Showcase/Chap_7/2_FFT.ipynb)

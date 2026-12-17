@@ -142,32 +142,82 @@
     const psd = f.map((_, j) => pair(j) * (real[j] ** 2 + imag[j] ** 2) / (n * fs));
     const moments = series(3, r => df * sum(psd.map((s, j) => f[j] ** r * s)));
     const peak = psd.indexOf(Math.max(...psd.slice(1)));
-    return {data, fs, df, f, amp, psd, moments, peak, variance: meanSquare(centered)};
+    return {data, fs, df, f, amp, real, imag, psd, moments, peak, variance: meanSquare(centered)};
   }
 
+  const recordRate = 10;
+  const recordData = series(168 * recordRate, n => signal(n / recordRate));
   setupExperiment('record-lab', () => {
     const seconds = value('record-length');
-    const data = series(seconds * 10, i => signal(i / 10));
-    const {f, amp, variance, df, moments} = analyse(data, 10);
-    plot('record-time', [0, seconds], [-8, 8], [timeTrace(data, 10)], {steps: 4});
-    const reference = periods.map(T => ({ points: [[1 / T, 0], [1 / T, 3]],
-      color: colors[1], width: 1, dashed: true }));
-    plot('record-freq', [0, 0.35], [0, 3],
-      [...reference, stems(f.map((freq, j) => [freq, amp[j]]).filter(p => p[0] <= 0.35))],
-      {ticks: [0, 0.1, 0.2, 0.3]});
+    const data = recordData.slice(0, seconds * recordRate);
+    const {f, amp, real, imag, variance, df, moments} = analyse(data, recordRate);
+    const displayCount = 24 * recordRate + 1;
+    get('record-setting').textContent = '每秒 10 筆，共 ' + data.length + ' 筆。圖 ①、③ 放大前 24 秒，圖 ② 用完整 ' +
+      seconds + ' 秒計算，頻率間距為 ' + Number(df.toFixed(6)) + ' Hz。';
+    plot('record-time', [0, 24], [-8, 8], [timeTrace(data.slice(0, displayCount), recordRate)], {steps: 3});
+
+    // Identify the lines from the spectrum alone, ignoring floating-point noise.
+    const bins = [];
+    amp.forEach((a, k) => { if (a > 1e-9) bins.push(k); });
+    const strongest = bins.reduce((best, j) => amp[j] > amp[best] ? j : best, 0);
+    const info = seconds === 168
+      ? '扣除平均水位後，只有第 ' + bins.join('、') + ' 格有明顯振幅。最高的是第 ' + strongest +
+        ' 格，頻率 ' + f[strongest].toFixed(3) + ' Hz，振幅 ' + amp[strongest].toFixed(2) + ' m。'
+      : '許多相鄰格點都有振幅。現在最高的是第 ' + strongest + ' 格（' + f[strongest].toFixed(2) +
+        ' Hz），原本振幅最大的 8 秒波卻分散到多格。只看最高的譜線會誤判。';
+    get('record-peaks').textContent = info;
+    get('record-freq').setAttribute('aria-label', '單邊振幅譜，顯示 0 至 0.30 Hz。' + info);
+
+    // The known periods are used only to check bins after the transform.
+    const T = value('record-wave');
+    const selected = periods.indexOf(T);
+    const j = Math.round(seconds / T);
+    get('record-bin').textContent = '第 ' + j + ' 格 ' + f[j].toFixed(4) + ' Hz';
+    get('record-target').textContent = '原波 ' + (1 / T).toFixed(4) + ' Hz';
+    const others = bins.filter(k => k !== j && f[k] <= 0.30).map(k => [f[k], amp[k]]);
+    plot('record-freq', [0, 0.30], [0, 3], [
+      {points: [[1 / T, 0], [1 / T, 3]], color: colors[1], dashed: true},
+      stems(others), {...stems([[f[j], amp[j]]], colors[2]), width: 3}
+    ], {steps: 3});
+
+    // Keep the phase from X_j. The one-sided amplitude already includes its conjugate.
+    const phase = Math.atan2(imag[j], real[j]);
+    const recovered = series(displayCount, n => amp[j] * Math.cos(tau * f[j] * n / recordRate + phase));
+    const original = series(displayCount, n => FourierLab.wave(selected, n / recordRate));
+    plot('record-component', [0, 24], [-3, 3], [
+      {...timeTrace(recovered, recordRate, colors[2]), width: 3},
+      {...timeTrace(original, recordRate, colors[1]), dashed: true, width: 2}
+    ], {steps: 3});
+
+    const cycles = seconds / T;
+    const periodFromBin = (1 / f[j]).toFixed(2);
+    const phaseDegrees = Math.round(phase * 360 / tau);
+    const reading = T + ' 秒波在 ' + seconds + ' 秒內完成 ' + Number(cycles.toFixed(3)) +
+      ' 個週期。' + (cycles % 1 === 0.5 ? '兩格等距，取較高頻的一格。' : '') +
+      '由第 ' + j + ' 格重建的波，週期 ' + periodFromBin + ' 秒、振幅 ' + amp[j].toFixed(3) +
+      ' m、初相位 ' + (phaseDegrees === -180 ? 180 : phaseDegrees) + '°。';
+    const result = seconds === 168
+      ? '兩條線重合，前 24 秒' + (24 % T ? '約有 ' : '剛好有 ') + Number((24 / T).toFixed(2)) + ' 個週期。'
+      : Number.isInteger(cycles)
+        ? '週期吻合，其他成分的洩漏讓振幅與相位略有偏差。'
+        : '格點頻率與原波頻率不同，兩條線的波峰出現在不同時刻。';
+    get('record-match').textContent = reading + result;
     const table = get('record-results');
     table.replaceChildren();
-    periods.forEach((T, i) => {
-      const index = seconds / T;
-      const j = Math.round(index);
+    periods.forEach((period, i) => {
+      const k = Math.round(seconds / period);
       const row = table.insertRow();
-      for (const cell of [T, Number(index.toFixed(3)), j, FourierLab.amplitudes[i], amp[j].toFixed(3)]) {
+      if (i === selected) row.setAttribute('aria-current', 'true');
+      for (const cell of [period, FourierLab.amplitudes[i].toFixed(3), k, f[k].toFixed(4),
+        (1 / f[k]).toFixed(2), amp[k].toFixed(3)]) {
         row.insertCell().textContent = cell;
       }
     });
-    get('record-readout').textContent = '頻率間距 ' + df.toFixed(6) + ' Hz，時域變異數 ' +
-      variance.toFixed(4) + ' m²，全譜面積 ' + moments[0].toFixed(4) + ' m²。' +
-      (seconds === 168 ? '四列波都落在格點上。' : '8 秒成分在第 12 與 13 格正中間，表中列第 13 格。');
+    get('record-readout').textContent = (seconds === 168
+      ? '四列波的週期與振幅都吻合。以 8 秒波為例，振幅 2.60 m 對應的變異數為 3.38 m²。'
+      : '每列只取最近一格，會漏掉分布在其他格點的貢獻。') +
+      '從整段水位算得的總變異數為 ' + variance.toFixed(4) + ' m²，將全部頻率格的變異數相加也得到 ' +
+      moments[0].toFixed(4) + ' m²。第 12 節會說明這個加總方法。';
   });
 
   // Embed the course samples so that opening the lecture via file:// does not require fetch.

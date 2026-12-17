@@ -203,6 +203,16 @@ fieldset .incorrect { color: #933b18; }
 .metrics dt { color: var(--muted); font-size: .86rem; }
 .metrics dd { margin: 0; font-weight: 650; font-size: 1.11rem; font-variant-numeric: tabular-nums; }
 #data-freq, #record-freq { height: 230px; }
+#record-lab .picked::before { border-color: #365ec1; border-width: 3px; }
+#record-lab .chart-labels { color: var(--sea); font-weight: 600; }
+#record-lab .chart-labels span:last-child { color: var(--muted); font-weight: 400; }
+#record-lab th, #record-lab td { padding-inline: clamp(5px, 1vw, 10px); }
+#record-lab th[colspan] { text-align: center; }
+#record-lab th[colspan] + th, #record-lab tr > :nth-child(3) { border-left: 2px solid var(--line); }
+#record-lab tr[aria-current] { color: #23469b; background: #eef3ff; font-weight: 650; }
+#record-match { padding-left: 12px; border-left: 3px solid #365ec1; color: var(--ink); }
+#record-setting, #record-match { font-variant-numeric: tabular-nums; }
+#record-time, #record-component { height: 150px; }
 #data-lab .field-pair { margin: 12px 0; }
 #data-band { color: var(--teal); }
 @media (max-width: 820px) {
